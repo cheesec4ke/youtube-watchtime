@@ -119,6 +119,32 @@ def calculate_hours(cur):
     print(f"total hours: {(total / 60) / 60:.2f}")
 
 
+def top_videos(cur):
+    cur.execute("SELECT title, times_watched FROM videos")
+    data = cur.fetchall()
+    videos = sorted(data, key=lambda item: item[1], reverse=True)
+    print("top 10 videos:")
+    for i in range(10):
+        print(f"  {videos[i][0]}: {videos[i][1]} views")
+
+
+def top_channels(cur):
+    cur.execute("SELECT channel_id, channel, times_watched FROM videos")
+    data = cur.fetchall()
+    channels = {}
+    for d in data:
+        if d[0] == "":
+            continue
+        if d[0] not in channels:
+            channels.update({d[0]: [d[1], d[2]]})
+        else:
+            channels[d[0]][1] += d[2]
+    channels = sorted(channels.items(), key=lambda item: item[1][1], reverse=True)
+    print("top 10 channels:")
+    for i in range(10):
+        print(f"  {channels[i][1][0]}: {channels[i][1][1]} views")
+
+
 def main() -> None:
     con = sqlite3.connect("videos.db")
     mem = sqlite3.connect(":memory:")
@@ -134,5 +160,10 @@ def main() -> None:
     mem.backup(con)
 
     calculate_hours(cur)
+    print()
+    top_videos(cur)
+    print()
+    top_channels(cur)
+
     con.close()
     mem.close()
